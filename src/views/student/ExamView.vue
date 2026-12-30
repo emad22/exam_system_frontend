@@ -797,6 +797,16 @@ const submitCurrentBatch = async (isTimeout = false) => {
         console.error('Submission failed', err);
         if (isTimeout) {
             await navigateSafely('/skill-selection');
+        } else if (err.isAxiosError && !err.response) {
+            // Request got no response: connection problem, not a server-side rejection
+            const isAr = currentLang.value === 'ar';
+            showAlert(
+                isAr
+                    ? 'اتصالك بالإنترنت غير مستقر. تأكد من الاتصال ثم اضغط NEXT مرة أخرى، ولا تقم بتحديث الصفحة حتى لا تفقد إجاباتك.'
+                    : 'Your internet connection is unstable. Check your connection, then press NEXT again. Do not refresh the page, or you may lose your answers.',
+                isAr ? 'الإنترنت غير مستقر' : 'Unstable Internet Connection',
+                'error'
+            );
         } else {
             const serverMsg = err.response?.data?.message || err.response?.data?.error || 'Data transmission error. Please try again.';
             showAlert(serverMsg, 'Submission Error', 'error');
